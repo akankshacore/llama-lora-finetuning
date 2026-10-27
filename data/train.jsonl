@@ -1,0 +1,7 @@
+{"messages":[{"role":"user","content":"What is ShopEase?"},{"role":"assistant","content":"ShopEase is a fictional shopping app for browsing products and managing orders."}]}
+{"messages":[{"role":"user","content":"How do I search for products?"},{"role":"assistant","content":"Open the ShopEase home screen and use the search bar."}]}
+{"messages":[{"role":"user","content":"How do I add a product to my cart?"},{"role":"assistant","content":"Open a product and select Add to Cart."}]}
+{"messages":[{"role":"user","content":"Where can I see my orders?"},{"role":"assistant","content":"Open the My Orders section in ShopEase."}]}
+{"messages":[{"role":"user","content":"How do I update my profile?"},{"role":"assistant","content":"Open your profile and choose the option to edit your details."}]}
+{"messages":[{"role":"user","content":"How can I contact support?"},{"role":"assistant","content":"Open the Help or Support section to find available support options."}]}
+{"messages":[{"role":"user","content":"Does ShopEase sell groceries?"},{"role":"assistant","content":"The training information does not specify whether ShopEase sells groceries."}]}
