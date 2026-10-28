@@ -1,11 +1,15 @@
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-source = Path.home() / "Downloads/archive/dataset-tickets-multi-lang3-4k.csv"
-output = Path.home() / "llama-finetune/data/support"
+# Paths are relative to this file, so the repo works under any folder name.
+# Pass a CSV path to use a fresh Kaggle download instead of the bundled copy.
+project = Path(__file__).resolve().parent
+source = Path(sys.argv[1]) if len(sys.argv) > 1 else project / "data/raw/customer-it-support.csv"
+output = project / "data/support"
 
 df = pd.read_csv(source)
 df = df[df["language"].astype(str).str.strip().str.lower() == "en"].copy()

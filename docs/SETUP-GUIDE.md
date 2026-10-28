@@ -11,7 +11,7 @@
 > - **Customer IT Support**: about 1,400 real-style support tickets from a public
 >   Kaggle dataset, turned into training conversations.
 >
-> Each experiment produces a small **adapter** (about 8 MB), not a new copy of the
+> Each experiment produces a small **adapter** (about 5.6 MB), not a new copy of the
 > model. You load the base model and add the adapter you want.
 
 <p align="center">
@@ -53,7 +53,7 @@ If you are new to machine learning or fine-tuning, here is every key term in pla
 | **Instruct model** | A base model already tuned to follow instructions and chat. We start from this, not the raw pre-trained one. |
 | **Fine-tuning** | Training an existing model a little more on your own examples, so it picks up your tone, format or domain. |
 | **LoRA** | *Low-Rank Adaptation.* Instead of changing all of the model's weights, LoRA trains a small set of extra weights alongside them. That is why training fits on a laptop. |
-| **Adapter** | The file LoRA produces (`adapters.safetensors`). It holds **only the learned changes**, so it is about 8 MB, not a whole model. |
+| **Adapter** | The file LoRA produces (`adapters.safetensors`). It holds **only the learned changes**, so it is about 5.6 MB, not a whole model. |
 | **MLX / MLX-LM** | Apple's machine-learning framework for Apple Silicon, plus its toolkit for running and fine-tuning language models. |
 | **4-bit quantised** | The model's numbers are stored in 4 bits rather than 16. It is about 4× smaller and faster, with a small loss in quality. |
 | **Hugging Face Hub** | The website the base model is downloaded from. MLX-LM fetches it for you on first use. |
@@ -94,7 +94,7 @@ If you are new to machine learning or fine-tuning, here is every key term in pla
 [mlx_lm.lora --train]  ◄── downloads base model from Hugging Face (first run only)
           │
           ▼
-[adapters/support/adapters.safetensors]   ~8 MB of learned weights
+[adapters/support/adapters.safetensors]   ~5.6 MB of learned weights
           │
           ▼
 [mlx_lm.generate  base model + adapter]  ──►  fine-tuned answer
@@ -266,6 +266,10 @@ mlx_lm.generate \
 **Licence:** CC BY 4.0 (attribution required)
 **Download page:** [kaggle.com/datasets/tobiasbueck/multilingual-customer-support-tickets](https://www.kaggle.com/datasets/tobiasbueck/multilingual-customer-support-tickets)
 
+> **Optional if you cloned the repo.** The CSV we used is already included as
+> `data/raw/customer-it-support.csv`. Download it yourself only to start from
+> the original source, or to try one of the other files.
+
 ### Option A: browser (what we did)
 
 1. Sign in to Kaggle and open the link above
@@ -327,26 +331,23 @@ Language mix in the 4k file:
 <a id="step-6"></a>
 ## Step 6: Prepare the Support Data
 
-### ⚠️ Check the two paths first
-
-`prepare_support_data.py` has two hard-coded paths:
-
-```python
-source = Path.home() / "Downloads/archive/dataset-tickets-multi-lang3-4k.csv"
-output = Path.home() / "llama-finetune/data/support"
-```
-
-> **The output path assumes the project folder is `~/llama-finetune`.** If you
-> cloned it as `llama-lora-finetuning` (the default `git clone` name), the script
-> **silently writes the files to a different folder** and training then uses the
-> old ones. Edit `output` to match where you cloned the repo. You can also point
-> `source` at `data/raw/customer-it-support.csv` and skip Step 5 entirely.
-
 ### Run it
+
+From the project folder:
 
 ```bash
 python prepare_support_data.py
 ```
+
+By default the script reads the bundled copy, `data/raw/customer-it-support.csv`,
+so **Step 5 is optional**. To use your own fresh Kaggle download instead, pass its path:
+
+```bash
+python prepare_support_data.py ~/Downloads/archive/dataset-tickets-multi-lang3-4k.csv
+```
+
+Either way, the output goes to `data/support/` inside the project. Paths are
+worked out from the script's own location, so the repo works under any folder name.
 
 Expected output:
 
@@ -526,8 +527,7 @@ the adapter, and read them next to the real agent answer in the same line.
 | :--- | :--- | :--- |
 | `mlx_lm.lora: command not found` | Virtual environment not active | `source .venv/bin/activate` |
 | MLX installs but crashes or reports no Metal device | Intel Mac, or running under Rosetta | Use an Apple Silicon Mac with a native (arm64) Python. Check with `python -c "import platform; print(platform.machine())"`, which should print `arm64`. |
-| `FileNotFoundError: …/Downloads/archive/dataset-tickets-multi-lang3-4k.csv` | Archive not unzipped into that folder | `unzip ~/Downloads/archive.zip -d ~/Downloads/archive`, or point `source` at `data/raw/customer-it-support.csv` |
-| Script succeeds but `data/support/` is unchanged | `output` path in the script points at `~/llama-finetune`, not your clone | Edit `output` in `prepare_support_data.py` |
+| `FileNotFoundError` from `prepare_support_data.py` | The CSV path you passed is wrong, or the archive was never unzipped | Check the path, or run the script with no argument to use `data/raw/customer-it-support.csv` |
 | `English usable examples` is not 1390 | A different file, or Kaggle has updated the dataset | Use `dataset-tickets-multi-lang3-4k.csv`, or the copy in `data/raw/` |
 | Training says *train.jsonl not found* | `--data` points at the wrong folder, or files are misnamed | The folder must contain exactly `train.jsonl` and `valid.jsonl` |
 | `KeyError: 'messages'` or a JSON error during training | A malformed line, often a blank last line | Every line must be one complete JSON object |
@@ -594,7 +594,6 @@ the adapter, and read them next to the real agent answer in the same line.
 | **English only** | 2,609 non-English tickets are filtered out |
 | **Small model** | 1B parameters, 4-bit: fluent, but often generic or wrong on technical detail |
 | **No formal evaluation yet** | Only loss values and a side-by-side screenshot so far |
-| **Hard-coded paths** | `prepare_support_data.py` assumes `~/Downloads/archive` and `~/llama-finetune` |
 
 ### Ideas for the next experiment
 
