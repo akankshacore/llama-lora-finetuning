@@ -2,6 +2,8 @@
 
 A hands-on machine learning project exploring local fine-tuning of **Llama 3.2 1B Instruct** using MLX-LM and LoRA on Apple Silicon. This project includes two experiments: a small, custom shopping assistant dataset and a real-world-style customer IT support dataset from Kaggle.
 
+> **New here?** Follow the full step-by-step [Setup Guide](docs/SETUP-GUIDE.md).
+
 ## Overview
 
 This project demonstrates how to fine-tune a pretrained language model locally using parameter-efficient fine-tuning (LoRA).
@@ -79,7 +81,7 @@ Example prompt:
 
 The original experiment generated a short response explaining how to add a product to the cart.
 
-![ShopEase fine-tuning terminal output](llama-lora-op.jpeg)
+![ShopEase fine-tuning terminal output](results/shopease/llama-lora-op.jpeg)
 
 The test run reported approximately **0.83 GB peak memory usage during generation**. This is an example run, not a comprehensive evaluation of model quality.
 
@@ -187,12 +189,15 @@ llama-lora-finetuning/
 │   │   └── test.jsonl
 │   ├── train.jsonl
 │   └── valid.jsonl
+├── docs/
+│   └── SETUP-GUIDE.md
 ├── results/
+│   ├── shopease/
+│   │   └── llama-lora-op.jpeg
 │   └── support/
 │       ├── support-base-model.png
 │       └── support-finetuned.png
 ├── prepare_support_data.py
-├── llama-lora-op.jpeg
 ├── .gitignore
 └── README.md
 ```
