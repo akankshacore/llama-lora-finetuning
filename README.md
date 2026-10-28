@@ -12,6 +12,7 @@ The repository contains two experiments:
 
 - **Experiment 1 — ShopEase:** Fine-tuning with a small, custom conversational dataset for a fictional shopping application.
 - **Experiment 2 — Customer IT Support:** Fine-tuning with English-language customer support tickets derived from a Kaggle dataset.
+- **Warm-up — DistilBERT sentiment:** my first fine-tuning practice in Colab ([experiments/00-distilbert-sentiment](experiments/00-distilbert-sentiment/)).
 
 Both experiments use the same pretrained base model, allowing the workflows and generated responses to be explored separately.
 
@@ -191,6 +192,10 @@ llama-lora-finetuning/
 │   └── valid.jsonl
 ├── docs/
 │   └── SETUP-GUIDE.md
+├── experiments/
+│   └── 00-distilbert-sentiment/
+│       ├── README.md
+│       └── fine_tuning_example.ipynb
 ├── results/
 │   ├── shopease/
 │   │   └── llama-lora-op.jpeg
@@ -214,6 +219,8 @@ python -m pip install mlx-lm pandas scikit-learn
 
 MLX-LM requires a compatible Apple Silicon environment. The commands above assume macOS with a supported Apple Silicon Mac.
 
+For the full walkthrough, including downloading the Kaggle dataset, see the [Setup Guide](docs/SETUP-GUIDE.md).
+
 ## Key Learnings
 
 - Preparing conversational datasets for language-model fine-tuning.
@@ -235,7 +242,7 @@ MLX-LM requires a compatible Apple Silicon environment. The commands above assum
 
 - The pretrained model is downloaded separately and is not included in this repository.
 - LoRA adapters contain learned fine-tuning weights.
-- The Kaggle dataset is credited to its original source above. Verify the dataset's current license and redistribution conditions before sharing the original CSV or derived records publicly.
+- The Kaggle dataset, *Customer IT Support – Ticket Dataset* by Tobias Bueck, is licensed under CC BY 4.0. It may be shared with attribution to the original source above.
 - Check the base model's license and applicable terms before redistributing model adapters.
 
 This repository is an educational exploration of local LLM fine-tuning, dataset preparation, and model evaluation on Apple Silicon.
