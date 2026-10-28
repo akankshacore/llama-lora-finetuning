@@ -264,8 +264,7 @@ mlx_lm.generate \
 
 **Dataset:** *Customer IT Support – Ticket Dataset* by Tobias Bueck
 **Licence:** CC BY 4.0 (attribution required)
-**Link used:** [kaggle.com/dsv/10323677](https://www.kaggle.com/dsv/10323677). This DOI link resolves to **version 8** of
-[tobiasbueck/multilingual-customer-support-tickets](https://www.kaggle.com/datasets/tobiasbueck/multilingual-customer-support-tickets).
+**Download page:** [kaggle.com/datasets/tobiasbueck/multilingual-customer-support-tickets](https://www.kaggle.com/datasets/tobiasbueck/multilingual-customer-support-tickets)
 
 ### Option A: browser (what we did)
 
@@ -529,7 +528,7 @@ the adapter, and read them next to the real agent answer in the same line.
 | MLX installs but crashes or reports no Metal device | Intel Mac, or running under Rosetta | Use an Apple Silicon Mac with a native (arm64) Python. Check with `python -c "import platform; print(platform.machine())"`, which should print `arm64`. |
 | `FileNotFoundError: …/Downloads/archive/dataset-tickets-multi-lang3-4k.csv` | Archive not unzipped into that folder | `unzip ~/Downloads/archive.zip -d ~/Downloads/archive`, or point `source` at `data/raw/customer-it-support.csv` |
 | Script succeeds but `data/support/` is unchanged | `output` path in the script points at `~/llama-finetune`, not your clone | Edit `output` in `prepare_support_data.py` |
-| `English usable examples` is not 1390 | A different dataset version or file | Use version 8 / the 4k file, or the copy in `data/raw/` |
+| `English usable examples` is not 1390 | A different file, or Kaggle has updated the dataset | Use `dataset-tickets-multi-lang3-4k.csv`, or the copy in `data/raw/` |
 | Training says *train.jsonl not found* | `--data` points at the wrong folder, or files are misnamed | The folder must contain exactly `train.jsonl` and `valid.jsonl` |
 | `KeyError: 'messages'` or a JSON error during training | A malformed line, often a blank last line | Every line must be one complete JSON object |
 | Out of memory / Mac becomes unresponsive | Long examples or too many layers | Keep `--batch-size 1`, lower `--num-layers`, add `--grad-checkpoint`, or lower `--max-seq-length` |

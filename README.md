@@ -91,7 +91,7 @@ The test run reported approximately **0.83 GB peak memory usage during generatio
 
 The second experiment uses the **Customer IT Support – Ticket Dataset** obtained from Kaggle.
 
-**Dataset source:** [Customer IT Support – Ticket Dataset on Kaggle](https://www.kaggle.com/dsv/10323677)
+**Dataset source:** [Customer IT Support – Ticket Dataset on Kaggle](https://www.kaggle.com/datasets/tobiasbueck/multilingual-customer-support-tickets)
 
 The selected CSV contains approximately 4,000 customer support records, including fields such as:
 
