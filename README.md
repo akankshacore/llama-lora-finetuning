@@ -1,100 +1,236 @@
 # Llama LoRA Fine-Tuning
 
-A hands-on project exploring local fine-tuning of **Llama 3.2 1B Instruct** using MLX-LM and LoRA on Apple Silicon.
+A hands-on machine learning project exploring local fine-tuning of **Llama 3.2 1B Instruct** using MLX-LM and LoRA on Apple Silicon. This project includes two experiments: a small, custom shopping assistant dataset and a real-world-style customer IT support dataset from Kaggle.
 
 ## Overview
 
-This project demonstrates how to fine-tune a pretrained large language model locally using a small conversational dataset for a fictional shopping application called ShopEase.
+This project demonstrates how to fine-tune a pretrained language model locally using parameter-efficient fine-tuning (LoRA).
+
+The repository contains two experiments:
+
+- **Experiment 1 — ShopEase:** Fine-tuning with a small, custom conversational dataset for a fictional shopping application.
+- **Experiment 2 — Customer IT Support:** Fine-tuning with English-language customer support tickets derived from a Kaggle dataset.
+
+Both experiments use the same pretrained base model, allowing the workflows and generated responses to be explored separately.
+
+## Features
 
 - Run a pretrained LLM locally on Apple Silicon.
-- Prepare a conversational dataset in JSONL format.
-- Fine-tune the model using LoRA.
-- Save and load the trained adapter.
-- Generate responses using the fine-tuned model.
+- Prepare conversational datasets in JSONL format.
+- Fine-tune Llama using LoRA with MLX-LM.
+- Save and load separate adapters for different tasks.
+- Generate responses with the base model and fine-tuned adapters.
+- Compare base-model and fine-tuned outputs.
+- Organize training, validation, and test data for experimentation.
 
 ## Tech Stack
 
 - **Language:** Python
 - **ML framework:** MLX-LM
-- **Base model:** Llama 3.2 1B Instruct (4-bit)
+- **Base model:** `mlx-community/Llama-3.2-1B-Instruct-4bit`
 - **Fine-tuning technique:** LoRA
-- **Dataset format:** JSONL
+- **Data formats:** CSV and JSONL
+- **Platform:** Apple Silicon (macOS)
 
-## Dataset
+## Experiment 1: ShopEase Shopping Assistant
 
-The ShopEase dataset contains **8 question-and-answer examples**:
+### Dataset
+
+The ShopEase experiment uses a custom dataset containing **8 question-and-answer examples**:
 
 - 7 training examples
 - 1 validation example
 
 The examples cover product searches, shopping cart operations, order history, profile updates, and customer support.
 
-This small dataset is intended for learning and experimentation, not production use.
+This experiment demonstrates the basic end-to-end LoRA fine-tuning workflow with a small dataset.
 
-## Setup
-
-Create and activate a virtual environment, then install MLX-LM:
-
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip install mlx-lm
-
-## Fine-Tuning
+### Fine-Tuning
 
 Run the following command from the project directory:
 
-    mlx_lm.lora \
-      --model mlx-community/Llama-3.2-1B-Instruct-4bit \
-      --train \
-      --data ./data \
-      --iters 30 \
-      --batch-size 1 \
-      --num-layers 4 \
-      --mask-prompt \
-      --adapter-path adapters/shopease
+```bash
+mlx_lm.lora \
+  --model mlx-community/Llama-3.2-1B-Instruct-4bit \
+  --train \
+  --data ./data \
+  --iters 30 \
+  --batch-size 1 \
+  --num-layers 4 \
+  --mask-prompt \
+  --adapter-path adapters/shopease
+```
 
-The experiment completed 30 training iterations. The adapter was saved separately from the pretrained model.
+### Example Generation
 
-## Generate a Response
+```bash
+mlx_lm.generate \
+  --model mlx-community/Llama-3.2-1B-Instruct-4bit \
+  --adapter-path adapters/shopease \
+  --prompt "How do I add a product to my ShopEase cart?" \
+  --max-tokens 100
+```
 
-Use the saved adapter to generate a response:
+### Results
 
-    mlx_lm.generate \
-      --model mlx-community/Llama-3.2-1B-Instruct-4bit \
-      --adapter-path adapters/shopease \
-      --prompt "How do I add a product to my ShopEase cart?" \
-      --max-tokens 100
+Example prompt:
 
-## Results
+> How do I add a product to my ShopEase cart?
 
-**Example prompt:**
+The original experiment generated a short response explaining how to add a product to the cart.
 
-How do I add a product to my ShopEase cart?
+![ShopEase fine-tuning terminal output](llama-lora-op.jpeg)
 
-**Generated response:**
+The test run reported approximately **0.83 GB peak memory usage during generation**. This is an example run, not a comprehensive evaluation of model quality.
 
-> Open ShopEase and select Add to Cart.
+## Experiment 2: Customer IT Support — Kaggle Dataset
 
-![Terminal output showing the fine-tuned Llama model generating a ShopEase response](llama-lora-op.jpeg)
+### Dataset
 
-The test run reported approximately **0.83 GB peak memory usage** during generation. This is a single example, not a comprehensive evaluation of model quality.
+The second experiment uses the **Customer IT Support – Ticket Dataset** obtained from Kaggle.
+
+**Dataset source:** [Customer IT Support – Ticket Dataset on Kaggle](https://www.kaggle.com/dsv/10323677)
+
+The selected CSV contains approximately 4,000 customer support records, including fields such as:
+
+- `subject` — Ticket subject
+- `body` — Customer's issue or question
+- `answer` — Support response
+- `type` — Ticket category
+- `queue` — Support queue
+- `priority` — Ticket priority
+- `language` — Ticket language
+
+The preparation script filters for English-language records, handles missing text, removes duplicate records, and converts the selected questions and answers into conversational JSONL format.
+
+The resulting dataset is divided into training, validation, and test sets. The actual number of examples in each split depends on the filtering and deduplication performed by the script.
+
+### Data Preparation
+
+Run:
+
+```bash
+python prepare_support_data.py
+```
+
+The prepared files are stored in:
+
+```text
+data/
+├── raw/
+│   └── customer-it-support.csv
+└── support/
+    ├── train.jsonl
+    ├── valid.jsonl
+    └── test.jsonl
+```
+
+### Fine-Tuning
+
+The support model was fine-tuned using the following configuration:
+
+```bash
+mlx_lm.lora \
+  --model mlx-community/Llama-3.2-1B-Instruct-4bit \
+  --train \
+  --data ./data/support \
+  --iters 100 \
+  --batch-size 1 \
+  --num-layers 4 \
+  --mask-prompt \
+  --adapter-path adapters/support
+```
+
+The experiment completed **100 training iterations**. The support adapter is saved separately from the pretrained base model.
+
+### Generate a Support Response
+
+Example command:
+
+```bash
+mlx_lm.generate \
+  --model mlx-community/Llama-3.2-1B-Instruct-4bit \
+  --adapter-path adapters/support \
+  --prompt "Subject: MacBook Air screen flickering\n\nSupport ticket:\nMy MacBook Air M1 screen flickers occasionally. I have already updated the operating system. What should I do?" \
+  --max-tokens 200
+```
+
+### Results and Comparison
+
+The repository includes screenshots of the base model and fine-tuned model responding to the same support question.
+
+**Fine-tuned model**
+
+![Customer support response from the fine-tuned model](results/support/support-finetuned.png)
+
+**Base model**
+
+![Customer support response from the base model](results/support/support-base-model.png)
+
+The training run reported a training loss of approximately **1.447** and a validation loss of approximately **1.443**. These values describe the training run; they do not, by themselves, establish that the fine-tuned model provides better support responses.
+
+A more complete evaluation should compare response correctness, relevance, consistency, and performance on the held-out test set.
 
 ## Project Structure
 
-    llama-lora-finetuning/
-    ├── adapters/
-    │   └── shopease/
-    ├── data/
-    │   ├── train.jsonl
-    │   └── valid.jsonl
-    ├── llama-lora-op.jpeg
-    ├── .gitignore
-    └── README.md
+```text
+llama-lora-finetuning/
+├── adapters/
+│   ├── shopease/
+│   └── support/
+├── data/
+│   ├── raw/
+│   │   └── customer-it-support.csv
+│   ├── support/
+│   │   ├── train.jsonl
+│   │   ├── valid.jsonl
+│   │   └── test.jsonl
+│   ├── train.jsonl
+│   └── valid.jsonl
+├── results/
+│   └── support/
+│       ├── support-base-model.png
+│       └── support-finetuned.png
+├── prepare_support_data.py
+├── llama-lora-op.jpeg
+├── .gitignore
+└── README.md
+```
 
-## Notes
+## Setup
+
+Create a virtual environment and install the required tools:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install mlx-lm pandas scikit-learn
+```
+
+MLX-LM requires a compatible Apple Silicon environment. The commands above assume macOS with a supported Apple Silicon Mac.
+
+## Key Learnings
+
+- Preparing conversational datasets for language-model fine-tuning.
+- Fine-tuning a quantized Llama model using LoRA.
+- Working with custom and externally sourced datasets.
+- Separating model adapters for different tasks.
+- Comparing base-model and fine-tuned outputs.
+- Tracking training and validation loss while recognizing the limitations of small experiments.
+
+## Limitations
+
+- The ShopEase dataset is very small and intended for learning.
+- The customer support dataset contains multilingual records, but this experiment filters for English.
+- A small number of training iterations may not be sufficient to produce reliable task-specific improvements.
+- Generated responses may be generic or incorrect and should not be treated as verified technical support advice.
+- Training and validation loss alone are not sufficient to establish real-world performance.
+
+## Dataset and Model Notes
 
 - The pretrained model is downloaded separately and is not included in this repository.
-- The adapter contains learned fine-tuning weights.
-- This project is an educational experiment using a very small dataset.
-- Check the base model's license and applicable terms before redistributing the adapter.
+- LoRA adapters contain learned fine-tuning weights.
+- The Kaggle dataset is credited to its original source above. Verify the dataset's current license and redistribution conditions before sharing the original CSV or derived records publicly.
+- Check the base model's license and applicable terms before redistributing model adapters.
 
+This repository is an educational exploration of local LLM fine-tuning, dataset preparation, and model evaluation on Apple Silicon.
