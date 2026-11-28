@@ -12,9 +12,9 @@ The repository contains two experiments:
 
 - **Experiment 1 — ShopEase:** Fine-tuning with a small, custom conversational dataset for a fictional shopping application.
 - **Experiment 2 — Customer IT Support:** Fine-tuning with English-language customer support tickets derived from a Kaggle dataset.
-- **Warm-up — DistilBERT sentiment:** my first fine-tuning practice in Colab ([experiments/00-distilbert-sentiment](experiments/00-distilbert-sentiment/)).
+- **Warm-up — DistilBERT sentiment:** My first fine-tuning practice in Colab ([experiments/00-distilbert-sentiment](experiments/00-distilbert-sentiment/)).
 
-Both experiments use the same pretrained base model, allowing the workflows and generated responses to be explored separately.
+Both Llama experiments use the same pretrained base model, allowing the workflows and generated responses to be explored separately.
 
 ## Features
 
@@ -154,7 +154,10 @@ Example command:
 mlx_lm.generate \
   --model mlx-community/Llama-3.2-1B-Instruct-4bit \
   --adapter-path adapters/support \
-  --prompt "Subject: MacBook Air screen flickering\n\nSupport ticket:\nMy MacBook Air M1 screen flickers occasionally. I have already updated the operating system. What should I do?" \
+  --prompt "Subject: MacBook Air screen flickering
+
+Support ticket:
+My MacBook Air M1 screen flickers occasionally. I have already updated the operating system. What should I do?" \
   --max-tokens 200
 ```
 
@@ -244,5 +247,7 @@ For the full walkthrough, including downloading the Kaggle dataset, see the [Set
 - LoRA adapters contain learned fine-tuning weights.
 - The Kaggle dataset, *Customer IT Support – Ticket Dataset* by Tobias Bueck, is licensed under CC BY 4.0. It may be shared with attribution to the original source above.
 - Check the base model's license and applicable terms before redistributing model adapters.
+
+---
 
 This repository is an educational exploration of local LLM fine-tuning, dataset preparation, and model evaluation on Apple Silicon.
